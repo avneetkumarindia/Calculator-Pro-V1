@@ -1,0 +1,2554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- PWA Meta Tags -->
+<meta name="theme-color" content="#ff2e93" id="metaThemeColor">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LuxCalc Pro">
+<meta name="description" content="Luxury Animated Calculator — Pro Edition. Responsive edge-to-edge scientific calculator, 18 smart tools, 25 animated themes, and 6 dynamic animation flows.">
+<!-- Standalone-safe CSP allowing inline script/style, blob manifests/SW, and data SVG icons -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; img-src 'self' data: https: blob:; connect-src 'self'; worker-src 'self' blob:;">
+<title>Luxury Animated Calculator — Pro Edition (PWA)</title>
+<style>
+  :root {
+    --a: #ff2e93;
+    --b: #9d4edd;
+    --bg1: #100719;
+    --bg2: #280d3b;
+    --glass: rgba(255, 255, 255, 0.075);
+    --glass-strong: rgba(15, 10, 28, 0.84);
+    --border: rgba(255, 255, 255, 0.16);
+    --glow: rgba(255, 46, 147, 0.45);
+    --text: #ffffff;
+    --muted: #cfc8dc;
+    --anim-speed: 12s;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body {
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    background-color: var(--bg1);
+    background-image: linear-gradient(-45deg, var(--bg1), var(--bg2), var(--bg1), #080818);
+    background-size: 400% 400%;
+    transition: background-color 0.8s ease;
+    position: relative;
+    /* Selective protection: disable selection on UI chrome, re-enable on outputs/inputs */
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Ambient overlay layer for Orbit Glow / Aurora / Scanline flows */
+  .ambient-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  /* =====================================================================
+     6 DISTINCT ANIMATION FLOW MODES
+     ===================================================================== */
+  /* 1. Gradient Drift */
+  body.flow-gradient-drift {
+    background-image: linear-gradient(-45deg, var(--bg1), var(--bg2), var(--bg1), #080818);
+    background-size: 400% 400%;
+    animation: bgDrift var(--anim-speed) ease infinite;
+  }
+  @keyframes bgDrift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* 2. Aurora Pulse */
+  body.flow-aurora-pulse {
+    background-image: radial-gradient(circle at 20% 20%, var(--bg2), var(--bg1) 55%),
+                      radial-gradient(circle at 80% 80%, var(--glow), transparent 60%);
+    background-size: 160% 160%;
+    animation: bgAurora var(--anim-speed) ease-in-out infinite alternate;
+  }
+  body.flow-aurora-pulse .ambient-layer {
+    opacity: 0.45;
+    background: radial-gradient(ellipse at 50% 0%, var(--a), transparent 60%);
+    animation: auroraGlow calc(var(--anim-speed) * 0.9) ease-in-out infinite alternate;
+  }
+  @keyframes bgAurora {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 100% 100%; }
+  }
+  @keyframes auroraGlow {
+    0% { transform: translateY(-10%) scale(1); opacity: 0.2; }
+    100% { transform: translateY(15%) scale(1.25); opacity: 0.48; }
+  }
+
+  /* 3. Diagonal Wave */
+  body.flow-diagonal-wave {
+    background-image: repeating-linear-gradient(
+      125deg,
+      var(--bg1) 0%,
+      var(--bg2) 25%,
+      var(--bg1) 50%,
+      #09091a 75%,
+      var(--bg1) 100%
+    );
+    background-size: 300% 300%;
+    animation: bgDiagonal var(--anim-speed) linear infinite;
+  }
+  @keyframes bgDiagonal {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 100% 100%; }
+  }
+
+  /* 4. Orbit Glow */
+  body.flow-orbit-glow {
+    background-image: radial-gradient(circle at 50% 50%, var(--bg2), var(--bg1) 75%);
+  }
+  body.flow-orbit-glow .ambient-layer {
+    opacity: 0.55;
+    background:
+      radial-gradient(circle at 25% 30%, var(--a) 0%, transparent 32%),
+      radial-gradient(circle at 75% 70%, var(--b) 0%, transparent 35%);
+    filter: blur(50px);
+    animation: orbitSpin calc(var(--anim-speed) * 1.4) linear infinite;
+  }
+  @keyframes orbitSpin {
+    0% { transform: rotate(0deg) scale(1.1); }
+    50% { transform: rotate(180deg) scale(1.2); }
+    100% { transform: rotate(360deg) scale(1.1); }
+  }
+
+  /* 5. Mesh Breathe */
+  body.flow-mesh-breathe {
+    background-image:
+      radial-gradient(at 15% 15%, var(--bg2) 0px, transparent 55%),
+      radial-gradient(at 85% 20%, var(--glow) 0px, transparent 50%),
+      radial-gradient(at 50% 90%, var(--b) 0px, transparent 60%),
+      linear-gradient(135deg, var(--bg1), #050510);
+    background-size: 140% 140%;
+    animation: meshBreathe var(--anim-speed) ease-in-out infinite alternate;
+  }
+  @keyframes meshBreathe {
+    0% { background-position: 0% 0%; filter: brightness(0.96); }
+    100% { background-position: 100% 100%; filter: brightness(1.1); }
+  }
+
+  /* 6. Cyber Scanline */
+  body.flow-cyber-scanline {
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(160deg, var(--bg1), var(--bg2), #060612);
+    background-size: 28px 28px, 28px 28px, 300% 300%;
+    animation: bgDrift calc(var(--anim-speed) * 1.1) ease infinite;
+  }
+  body.flow-cyber-scanline .ambient-layer {
+    opacity: 0.35;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      var(--a) 48%,
+      transparent 52%
+    );
+    background-size: 100% 220%;
+    animation: scanMove calc(var(--anim-speed) * 0.65) linear infinite;
+  }
+  @keyframes scanMove {
+    0% { background-position: 0% -100%; }
+    100% { background-position: 0% 200%; }
+  }
+
+  body.no-animation { animation: none !important; }
+  body.no-animation *,
+  body.no-animation *::before,
+  body.no-animation *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  input, textarea, select, #expression, #result, .selectable, .history-item-text, .tool-output {
+    user-select: text !important;
+    -webkit-user-select: text !important;
+  }
+
+  /* Custom subtle scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--a); border-radius: 10px; }
+
+  /* =====================================================================
+     EDGE-TO-EDGE FULL-VIEWPORT RESPONSIVE SHELL
+     Mobile (<768px): 1 column stacked
+     Tablet (768px–1199px): 2 columns
+     Desktop / Laptop / Ultrawide (>=1200px): 3-column command center
+     ===================================================================== */
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    min-height: 100vh;
+    padding: 12px 14px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* TOP COMMAND HEADER */
+  .header {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--glass);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow: 0 10px 32px rgba(0,0,0,0.45), 0 0 22px var(--glow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .header-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .header h1 {
+    font-size: clamp(19px, 2.2vw, 28px);
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--a), var(--b), #ffffff, var(--a));
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: titleShimmer 6s linear infinite;
+    font-weight: 800;
+  }
+  @keyframes titleShimmer {
+    to { background-position: 200% center; }
+  }
+  .header p {
+    font-size: 10px;
+    letter-spacing: 2.6px;
+    color: var(--muted);
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .header-pills {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.38);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+  }
+  .pill.clickable {
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .pill.clickable:hover {
+    border-color: var(--a);
+    color: #fff;
+  }
+  .pill .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #00ff9d;
+    box-shadow: 0 0 8px #00ff9d;
+  }
+  .pill .dot.warn {
+    background: #ffb703;
+    box-shadow: 0 0 8px #ffb703;
+  }
+
+  .header-action-btn {
+    min-height: 34px !important;
+    padding: 6px 12px !important;
+    font-size: 11px !important;
+    border-radius: 999px !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.05));
+    border: 1px solid var(--a);
+    white-space: nowrap;
+  }
+  .header-action-btn.install-btn {
+    background: linear-gradient(135deg, var(--a), var(--b));
+    box-shadow: 0 0 14px var(--glow);
+    display: none;
+  }
+  .header-action-btn.install-btn.visible {
+    display: inline-flex;
+  }
+
+  /* MARQUEE */
+  .marquee {
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 6px 0;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    color: var(--a);
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+  .marquee span {
+    display: inline-block;
+    padding-left: 100%;
+    animation: marquee calc(var(--anim-speed) * 1.5) linear infinite;
+  }
+  @keyframes marquee {
+    to { transform: translateX(-100%); }
+  }
+
+  /* MAIN FLUID DASHBOARD GRID */
+  .dashboard-grid {
+    flex: 1;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .col-card {
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: var(--glass);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow: 0 16px 50px rgba(0,0,0,0.52), 0 0 26px var(--glow);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* Tablet: 2-column dashboard */
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .app-shell { padding: 14px 18px 22px; }
+    .dashboard-grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+    .col-themes {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Desktop / Laptop / Ultrawide: Full-width 3-column command center */
+  @media (min-width: 1200px) {
+    .app-shell { padding: 14px 20px 18px; }
+    .dashboard-grid {
+      grid-template-columns: minmax(380px, 1.25fr) minmax(300px, 0.95fr) minmax(300px, 0.9fr);
+    }
+  }
+
+  /* HUGE LIVE RESULT DISPLAY */
+  .display {
+    background: rgba(0, 0, 0, 0.56);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 14px 16px 12px;
+    margin-bottom: 12px;
+    box-shadow: inset 0 0 28px rgba(0,0,0,0.6), 0 0 22px var(--glow);
+    position: relative;
+  }
+  .display-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(0, 255, 163, 0.14);
+    color: #5effc6;
+    border: 1px solid rgba(0, 255, 163, 0.35);
+  }
+  .live-badge.idle {
+    background: rgba(255,255,255,0.08);
+    color: var(--muted);
+    border-color: rgba(255,255,255,0.16);
+  }
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #00ffa3;
+    animation: pulse 1.3s ease-in-out infinite;
+  }
+  .live-badge.idle .live-dot {
+    background: #aaa;
+    animation: none;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.75); }
+  }
+  .display-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .mini-icon-btn {
+    min-height: 28px !important;
+    padding: 4px 8px !important;
+    font-size: 12px !important;
+    border-radius: 8px !important;
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+
+  #expression {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    color: var(--a);
+    text-align: right;
+    font-size: clamp(16px, 1.4vw, 20px);
+    min-height: 28px;
+    font-family: inherit;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  #expression::placeholder {
+    color: rgba(255,255,255,0.35);
+  }
+
+  .result-wrap {
+    cursor: pointer;
+    position: relative;
+    padding: 4px 0;
+    border-radius: 10px;
+    transition: background 0.2s;
+  }
+  .result-wrap:hover {
+    background: rgba(255,255,255,0.04);
+  }
+  #result {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    color: #fff;
+    text-align: right;
+    font-size: clamp(38px, 4.8vw, 64px);
+    font-weight: 800;
+    line-height: 1.1;
+    min-height: 58px;
+    letter-spacing: -0.5px;
+    cursor: pointer;
+    text-shadow: 0 0 20px var(--glow);
+  }
+  #result.is-preview { color: rgba(255, 255, 255, 0.92); }
+  #result.is-error { color: #ff6b81; font-size: clamp(24px, 3vw, 34px); }
+
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+  }
+  .status-chip {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 8px;
+    padding: 3px 7px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: 0.2s;
+  }
+  .status-chip:hover { border-color: var(--a); color: #fff; }
+  .status-chip select {
+    background: transparent;
+    color: inherit;
+    border: 0;
+    outline: 0;
+    font-size: 10px;
+    cursor: pointer;
+  }
+  .status-chip select option { background: #171024; color: #fff; }
+
+  /* BUTTONS & KEYPAD */
+  button {
+    color: #fff;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 13px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.14s ease, background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    padding: 8px 6px;
+    font-family: inherit;
+  }
+  button:hover {
+    transform: translateY(-2px);
+    background: rgba(255,255,255,0.16);
+    border-color: var(--a);
+    box-shadow: 0 0 14px var(--glow);
+  }
+  button:active { transform: scale(0.94); }
+  button:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+
+  .quick-bar {
+    display: flex;
+    gap: 7px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .quick-bar button {
+    flex: 1;
+    min-width: 72px;
+    min-height: 36px;
+    font-size: 11px;
+    border-radius: 10px;
+    padding: 6px 8px;
+  }
+
+  .keys {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .keys button {
+    min-height: 50px;
+    font-size: clamp(13px, 1.1vw, 16px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .keys.compact-mode .sci-row { display: none; }
+  .operator {
+    background: linear-gradient(135deg, var(--b), rgba(45, 16, 80, 0.92));
+    border-color: rgba(255,255,255,0.22);
+  }
+  .special {
+    background: linear-gradient(135deg, var(--a), rgba(120, 10, 70, 0.92));
+    border-color: rgba(255,255,255,0.22);
+  }
+  .mem-btn {
+    background: rgba(255,255,255,0.06);
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .equal {
+    background: linear-gradient(135deg, var(--a), var(--b));
+    grid-column: span 2;
+    font-size: 22px;
+    box-shadow: 0 4px 18px var(--glow);
+  }
+  .zero { grid-column: span 2; }
+
+  /* SECTIONS & PANELS */
+  .section-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--a);
+    margin: 14px 0 8px;
+    letter-spacing: 1.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .section-title:first-child { margin-top: 0; }
+  .section-title span.sub {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: 0.4px;
+  }
+
+  .panel {
+    padding: 13px;
+    background: rgba(0,0,0,0.34);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 16px;
+  }
+  .panel input, .panel select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #171024;
+    border: 1px solid rgba(255,255,255,0.24);
+    color: #fff;
+    margin: 4px 0 9px;
+    outline: none;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .panel input:focus, .panel select:focus {
+    border-color: var(--a);
+    box-shadow: 0 0 10px var(--glow);
+  }
+  .tool-row { display: flex; gap: 8px; align-items: center; }
+  .tool-row > * { flex: 1; min-width: 0; }
+  .swap-btn {
+    flex: 0 0 42px !important;
+    min-height: 38px !important;
+    margin-bottom: 5px;
+    font-size: 15px !important;
+  }
+  .tool-output {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: var(--a);
+    font-size: 13px;
+    font-weight: 700;
+    word-break: break-word;
+  }
+
+  .controls {
+    display: flex;
+    gap: 7px;
+    margin: 9px 0;
+    flex-wrap: wrap;
+  }
+  .controls button {
+    flex: 1;
+    min-width: 78px;
+    font-size: 11px;
+    min-height: 38px;
+  }
+
+  /* HISTORY */
+  .history-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .history-box {
+    max-height: 280px;
+    overflow-y: auto;
+    margin-top: 8px;
+    display: none;
+  }
+  .history-box.open { display: block; }
+  .history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    font-size: 12px;
+    transition: background 0.15s;
+    border-radius: 8px;
+  }
+  .history-item:hover { background: rgba(255,255,255,0.06); }
+  .history-item-text {
+    flex: 1;
+    cursor: pointer;
+    min-width: 0;
+    word-break: break-word;
+  }
+  .history-item-time {
+    display: block;
+    font-size: 10px;
+    color: rgba(255,255,255,0.45);
+    margin-top: 2px;
+  }
+  .pin-btn {
+    min-height: 28px !important;
+    min-width: 30px;
+    padding: 2px 6px !important;
+    font-size: 13px !important;
+    background: transparent;
+    border-color: rgba(255,255,255,0.14);
+  }
+  .pin-btn.pinned {
+    color: #ffd166;
+    border-color: #ffd166;
+    background: rgba(255, 209, 102, 0.14);
+  }
+
+  /* SECURITY SHIELD PANEL */
+  .shield-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 8px;
+  }
+  .shield-item {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .badge-on { color: #5effc6; font-weight: 700; font-size: 10px; }
+  .badge-warn { color: #ffd166; font-weight: 700; font-size: 10px; }
+
+  /* 25 THEMES GRID */
+  .themes {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 9px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .themes { grid-template-columns: repeat(5, minmax(0, 1fr)); max-height: none; }
+  }
+  @media (min-width: 1200px) {
+    .themes { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 320px; }
+  }
+  @media (min-width: 1600px) {
+    .themes { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  }
+
+  .theme {
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 11px;
+    padding: 8px 4px;
+    min-height: 46px;
+    font-size: 9.5px;
+    line-height: 1.2;
+    background: var(--glass);
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+  .theme-swatch {
+    width: 22px;
+    height: 6px;
+    border-radius: 999px;
+    display: block;
+  }
+  .theme:hover, .theme.active {
+    transform: scale(1.04);
+    border-color: var(--a);
+    box-shadow: 0 0 14px var(--glow);
+  }
+  .accent-picker-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .accent-picker-row input[type="color"] {
+    width: 44px;
+    height: 30px;
+    padding: 2px;
+    margin: 0;
+    cursor: pointer;
+    border-radius: 8px;
+  }
+
+  /* MODALS */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 3, 12, 0.72);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 900;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 440px;
+    max-height: 82vh;
+    overflow-y: auto;
+    background: var(--glass-strong);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.75), 0 0 30px var(--glow);
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .modal-header h3 { font-size: 15px; color: var(--a); letter-spacing: 1px; }
+  .fav-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .shortcut-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.09);
+    font-size: 12px;
+  }
+  kbd {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-family: monospace;
+  }
+
+  /* TOAST QUEUE */
+  #toastContainer {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    left: 16px;
+    max-width: 360px;
+    margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 1000;
+    pointer-events: none;
+  }
+  .toast {
+    background: rgba(18, 12, 32, 0.94);
+    border: 1px solid var(--a);
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 12px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.6), 0 0 14px var(--glow);
+    animation: toastIn 0.25s ease forwards;
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* CONFETTI SPARKLES */
+  .sparkle {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 950;
+    animation: sparkleFly 0.9s ease-out forwards;
+  }
+  @keyframes sparkleFly {
+    0% { transform: translate(0,0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0.1); opacity: 0; }
+  }
+
+  .footer {
+    text-align: center;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    padding: 6px 0 2px;
+    opacity: 0.85;
+  }
+
+  @media (max-width: 440px) {
+    .app-shell { padding: 10px 10px 24px; }
+    .col-card { padding: 12px; border-radius: 20px; }
+    .keys { gap: 5px; }
+    .keys button { font-size: 12px; min-height: 44px; padding: 6px 3px; }
+    .themes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .shield-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body class="flow-gradient-drift">
+<div class="ambient-layer" aria-hidden="true"></div>
+
+<div class="app-shell">
+  <!-- TOP FULL-WIDTH HEADER -->
+  <header class="header">
+    <div class="header-main">
+      <div class="brand-block">
+        <h1>LUXURY CALCULATOR PRO</h1>
+        <p>EDGE-TO-EDGE PWA • REAL-TIME ENGINE • 25 THEMES • 6 ANIMATION FLOWS</p>
+      </div>
+      <div class="header-controls">
+        <button class="header-action-btn install-btn" id="installPwaBtn" title="Install as Progressive Web App">📲 INSTALL APP</button>
+        <button class="header-action-btn" id="flowHeaderBtn" title="Cycle Animation Flow">🌊 <span id="flowBadgeText">Gradient Drift</span></button>
+        <button class="header-action-btn" id="headerFullscreenBtn" title="Toggle Fullscreen (Press Esc for Normal Mode)">⛶ <span id="fsStatusText">FULLSCREEN</span></button>
+      </div>
+    </div>
+
+    <div class="header-pills">
+      <span class="pill" id="greetingPill">✨ Welcome Back</span>
+      <span class="pill" id="streakPill">🔥 0 calcs • Day 1</span>
+      <span class="pill" id="screenModePill">MODE: NORMAL</span>
+      <span class="pill" id="shieldHeaderPill" title="Client-side defense-in-depth status">
+        <span class="dot" id="shieldDot"></span> Shield Active
+      </span>
+      <span class="pill clickable" id="pwaStatusPill" title="Progressive Web App Status">⚡ PWA Ready</span>
+    </div>
+
+    <div class="marquee" aria-hidden="true">
+      <span>LUXURY CALCULATOR PRO • RESPONSIVE EDGE-TO-EDGE COMMAND CENTER • LIVE REAL-TIME PREVIEW • 25 PREMIUM ANIMATED THEMES • 6 ROTATING ANIMATION FLOWS • PRESS ESC FOR NORMAL MODE •</span>
+    </div>
+  </header>
+
+  <!-- FULL-VIEWPORT RESPONSIVE DASHBOARD GRID -->
+  <main class="dashboard-grid">
+
+    <!-- COLUMN 1: LIVE DISPLAY + SCIENTIFIC KEYPAD -->
+    <section class="col-card" aria-label="Calculator">
+      <div class="display" aria-label="Calculator display">
+        <div class="display-top">
+          <span class="live-badge idle" id="liveBadge">
+            <span class="live-dot"></span>
+            <span id="liveBadgeText">READY</span>
+          </span>
+          <div class="display-actions">
+            <button class="mini-icon-btn" id="voiceInBtn" title="Voice Input" aria-label="Voice Input">🎙️</button>
+            <button class="mini-icon-btn" id="voiceOutBtn" title="Read Result Aloud" aria-label="Read Result Aloud">🔊</button>
+            <button class="mini-icon-btn" id="shortcutBtn" title="Keyboard Shortcuts" aria-label="Keyboard Shortcuts">?</button>
+          </div>
+        </div>
+
+        <input id="expression" type="text" placeholder="Type e.g. 2(3+4) or 50+10%" aria-label="Expression input" autocomplete="off" spellcheck="false">
+
+        <div class="result-wrap" id="resultWrap" title="Click to copy result">
+          <input id="result" type="text" readonly value="0" aria-label="Live calculation result">
+        </div>
+
+        <div class="status-bar">
+          <span class="status-chip" id="modeChip" title="Toggle Degrees / Radians">DEG MODE</span>
+          <span class="status-chip" id="memoryChip" title="Current memory value">MEM: 0</span>
+          <span class="status-chip" title="Decimal precision">
+            PREC:
+            <select id="precisionSelect" aria-label="Decimal precision">
+              <option value="auto">Auto</option>
+              <option value="2">2</option>
+              <option value="4">4</option>
+              <option value="6">6</option>
+              <option value="8">8</option>
+              <option value="12">12</option>
+            </select>
+          </span>
+          <span class="status-chip" id="clockChip">--:--</span>
+        </div>
+      </div>
+
+      <div class="quick-bar">
+        <button id="compactToggleBtn" title="Toggle Compact / Scientific Keypad">SCIENTIFIC: ON</button>
+        <button id="soundModeBtn" title="Switch Sound Theme">SFX: CLICK</button>
+        <button id="hapticBtn" title="Toggle Mobile Haptic Vibration">HAPTIC: ON</button>
+        <button id="confettiBtn" title="Toggle Milestone Sparkles">FX: ON</button>
+      </div>
+
+      <div class="keys" id="keypad" aria-label="Calculator keypad">
+        <button class="operator sci-row" data-sci="sin">SIN</button>
+        <button class="operator sci-row" data-sci="cos">COS</button>
+        <button class="operator sci-row" data-sci="tan">TAN</button>
+        <button class="operator sci-row" data-sci="log">LOG</button>
+        <button class="operator sci-row" data-sci="ln">LN</button>
+
+        <button class="operator sci-row" data-sci="sqrt">√</button>
+        <button class="operator sci-row" data-sci="square">x²</button>
+        <button class="operator sci-row" data-sci="cube">x³</button>
+        <button class="operator sci-row" data-sci="factorial">n!</button>
+        <button class="operator sci-row" data-sci="inverse">1/x</button>
+
+        <button class="operator sci-row" data-append="π">π</button>
+        <button class="operator sci-row" data-append="e">e</button>
+        <button class="operator sci-row" data-sci="abs">ABS</button>
+        <button class="operator sci-row" data-action="ans">Ans</button>
+        <button class="operator sci-row" data-action="rand">RAND</button>
+
+        <button class="mem-btn sci-row" data-mem="add">M+</button>
+        <button class="mem-btn sci-row" data-mem="sub">M-</button>
+        <button class="mem-btn sci-row" data-mem="recall">MR</button>
+        <button class="mem-btn sci-row" data-mem="clear">MC</button>
+        <button class="mem-btn sci-row" data-action="sign">±</button>
+
+        <button class="special" data-action="clear">AC</button>
+        <button class="special" data-action="backspace">DEL</button>
+        <button class="operator" data-append="%">%</button>
+        <button class="operator" data-append="^">xʸ</button>
+        <button class="operator" data-append="/">÷</button>
+
+        <button data-append="7">7</button>
+        <button data-append="8">8</button>
+        <button data-append="9">9</button>
+        <button class="operator" data-append="(">(</button>
+        <button class="operator" data-append="*">×</button>
+
+        <button data-append="4">4</button>
+        <button data-append="5">5</button>
+        <button data-append="6">6</button>
+        <button data-append=")">)</button>
+        <button class="operator" data-append="-">−</button>
+
+        <button data-append="1">1</button>
+        <button data-append="2">2</button>
+        <button data-append="3">3</button>
+        <button class="operator" data-action="copy">CPY</button>
+        <button class="operator" data-append="+">+</button>
+
+        <button class="zero" data-append="0">0</button>
+        <button data-append=".">.</button>
+        <button class="equal" data-action="calculate">=</button>
+      </div>
+    </section>
+
+    <!-- COLUMN 2: EXTRA TOOLS + HISTORY & OPTIONS -->
+    <section class="col-card" aria-label="Tools and History">
+      <div class="section-title">
+        <span>EXTRA CALCULATOR TOOLS</span>
+        <span class="sub">18 Smart Utilities</span>
+      </div>
+      <div class="panel">
+        <select id="toolSelect" aria-label="Select calculator tool">
+          <option value="">Select Calculator Tool…</option>
+          <option value="percentage">Percentage Calculator</option>
+          <option value="gst">GST Calculator</option>
+          <option value="discount">Discount Calculator</option>
+          <option value="tip">Tip Calculator</option>
+          <option value="emi">EMI Calculator</option>
+          <option value="average">Average Calculator</option>
+          <option value="gcd">GCD Calculator</option>
+          <option value="lcm">LCM Calculator</option>
+          <option value="prime">Prime Number Checker</option>
+          <option value="evenodd">Even / Odd Checker</option>
+          <option value="binary">Decimal to Binary</option>
+          <option value="hex">Decimal to Hexadecimal</option>
+          <option value="temperature">Temperature Converter</option>
+          <option value="length">Length Converter</option>
+          <option value="weight">Weight Converter</option>
+          <option value="age">Age Calculator</option>
+          <option value="round">Round Off</option>
+          <option value="scientific">Scientific Notation</option>
+        </select>
+        <div id="toolArea"></div>
+      </div>
+
+      <div class="section-title">
+        <span>HISTORY &amp; OPTIONS</span>
+        <span class="sub" id="historyCountLabel">0 saved</span>
+      </div>
+      <div class="panel history-panel">
+        <div class="controls" style="margin-top:0">
+          <button id="toggleHistoryBtn">SHOW HISTORY</button>
+          <button id="clearHistoryBtn">CLEAR ALL</button>
+          <button id="shareBtn">SHARE</button>
+        </div>
+        <div class="controls">
+          <button id="exportTxtBtn">EXPORT TXT</button>
+          <button id="exportCsvBtn">EXPORT CSV</button>
+          <button id="exportJsonBtn">EXPORT JSON</button>
+        </div>
+        <div class="history-box" id="historyBox">
+          <input id="historySearch" placeholder="Search history…" aria-label="Search history">
+          <div id="historyList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMN 3: SECURITY SHIELD + 25 THEMES & ANIMATION FLOWS -->
+    <section class="col-card col-themes" aria-label="Security Shield and Themes">
+      <div class="section-title">
+        <span>SECURITY SHIELD</span>
+        <span class="sub">Defense-in-Depth</span>
+      </div>
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:11px;color:var(--muted);">Client-side deterrence &amp; XSS-safe DOM rendering</span>
+          <button id="shieldToggleBtn" style="min-height:32px;font-size:11px;padding:4px 10px;">SHIELD: ON</button>
+        </div>
+        <div class="shield-grid">
+          <div class="shield-item"><span>Right-Click Guard</span><span class="badge-on" id="shRightClick">ON</span></div>
+          <div class="shield-item"><span>Shortcut Deterrence</span><span class="badge-on" id="shShortcut">ON</span></div>
+          <div class="shield-item"><span>Console Guard</span><span class="badge-on" id="shConsole">PROD</span></div>
+          <div class="shield-item"><span>DevTools Heuristic</span><span class="badge-on" id="shDevtools">CLEAR</span></div>
+        </div>
+        <p style="font-size:10px;color:rgba(255,255,255,0.52);margin-top:8px;line-height:1.45;">
+          Note: Real security (API auth, secrets, business logic, source maps, minification, obfuscation &amp; OS/PowerShell restrictions) must be enforced server-side and in the build pipeline.
+        </p>
+      </div>
+
+      <div class="section-title">
+        <span>25 PREMIUM ANIMATED THEMES</span>
+        <span class="sub" id="activeThemeLabel">Pink Dream</span>
+      </div>
+      <div class="panel" id="themesSection">
+        <input id="themeSearch" placeholder="Search 25 themes…" aria-label="Search themes">
+        <div class="themes" id="themesGrid"></div>
+
+        <div class="accent-picker-row">
+          <label for="accentPicker">Custom Accent Override:</label>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input type="color" id="accentPicker" value="#ff2e93" aria-label="Custom accent color">
+            <button id="resetAccentBtn" style="min-height:30px;font-size:10px;padding:4px 8px;">RESET</button>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="randomThemeBtn">RANDOM</button>
+          <button id="autoThemeBtn">AUTO OFF</button>
+          <button id="animToggleBtn">ANIM ON</button>
+        </div>
+        <div class="controls">
+          <button id="cycleFlowBtn">NEXT FLOW</button>
+          <button id="favToggleBtn">♥ FAVORITE</button>
+          <button id="openFavsBtn">MY THEMES</button>
+        </div>
+        <div class="controls" style="margin-bottom:0">
+          <button id="speedPlusBtn">SPEED +</button>
+          <button id="speedMinusBtn">SPEED −</button>
+          <button id="fullScreenBtn">FULLSCREEN</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    LUXURY CALCULATOR PRO • RESPONSIVE PROGRESSIVE WEB APP • PRESS ESC FOR NORMAL MODE
+  </footer>
+</div>
+
+<!-- FAVORITES MODAL -->
+<div class="modal-backdrop" id="favsModal" role="dialog" aria-modal="true" aria-label="Favorite Themes">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>♥ MY FAVORITE THEMES</h3>
+      <button class="mini-icon-btn" id="closeFavsBtn" aria-label="Close">✕</button>
+    </div>
+    <div id="favsList" class="fav-list"></div>
+  </div>
+</div>
+
+<!-- KEYBOARD SHORTCUTS MODAL -->
+<div class="modal-backdrop" id="shortcutModal" role="dialog" aria-modal="true" aria-label="Keyboard Shortcuts">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>⌨️ KEYBOARD SHORTCUTS</h3>
+      <button class="mini-icon-btn" id="closeShortcutBtn" aria-label="Close">✕</button>
+    </div>
+    <div>
+      <div class="shortcut-row"><span>Numbers &amp; Operators</span><span><kbd>0-9</kbd> <kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd> <kbd>%</kbd> <kbd>^</kbd></span></div>
+      <div class="shortcut-row"><span>Calculate Result</span><kbd>Enter</kbd></div>
+      <div class="shortcut-row"><span>Delete Last Char</span><kbd>Backspace</kbd></div>
+      <div class="shortcut-row"><span>Exit Fullscreen / Normal Mode</span><kbd>Esc</kbd></div>
+      <div class="shortcut-row"><span>Clear All (when Normal)</span><kbd>Esc</kbd></div>
+      <div class="shortcut-row"><span>Copy Result</span><span>Click big display</span></div>
+      <div class="shortcut-row"><span>Shortcuts Help</span><kbd>?</kbd></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST QUEUE -->
+<div id="toastContainer" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* =====================================================================
+     CORE CONSTANTS, ANIMATION FLOWS, SAFE LOGGER & PERSISTENT STATE
+     ===================================================================== */
+  const STORAGE_KEY = "luxury_calc_pro_v2";
+  const SOUND_MODES = ["click", "soft", "synth", "off"];
+
+  const ANIMATION_FLOWS = [
+    { id: "flow-gradient-drift", label: "Gradient Drift" },
+    { id: "flow-aurora-pulse", label: "Aurora Pulse" },
+    { id: "flow-diagonal-wave", label: "Diagonal Wave" },
+    { id: "flow-orbit-glow", label: "Orbit Glow" },
+    { id: "flow-mesh-breathe", label: "Mesh Breathe" },
+    { id: "flow-cyber-scanline", label: "Cyber Scanline" }
+  ];
+
+  const THEMES = [
+    ["Pink Dream", "#ff2e93", "#9d4edd", "#19051e", "#480d40"],
+    ["Ocean Blue", "#00d9ff", "#0066ff", "#001326", "#003d65"],
+    ["Golden Luxury", "#ffc857", "#ff7b00", "#201000", "#604000"],
+    ["Emerald Green", "#00ffa3", "#008f65", "#001b12", "#004c36"],
+    ["Royal Purple", "#c77dff", "#7209b7", "#16002b", "#450078"],
+    ["Blood Red", "#ff334f", "#b00020", "#210008", "#69001b"],
+    ["Cyber Neon", "#00fff0", "#ff00e5", "#05051b", "#101052"],
+    ["Sunset", "#ff7b54", "#ffbd69", "#32102b", "#80304a"],
+    ["Ice Crystal", "#bde0fe", "#48cae4", "#071b30", "#124a67"],
+    ["Rose Gold", "#ffb4a2", "#d88c9a", "#30141b", "#663344"],
+    ["Midnight", "#818cf8", "#4338ca", "#080820", "#17175b"],
+    ["Toxic Lime", "#c6ff00", "#00c853", "#102000", "#254500"],
+    ["Candy", "#ff70a6", "#ff9770", "#320c35", "#711c70"],
+    ["Fire", "#ff4500", "#ffb000", "#250800", "#772000"],
+    ["Aqua Glass", "#00f5d4", "#00bbf9", "#00212a", "#005568"],
+    ["Lavender", "#e0aaff", "#9d4edd", "#190b2b", "#49216b"],
+    ["Cherry", "#ff1744", "#f50057", "#24000b", "#65001e"],
+    ["Forest", "#80ed99", "#38b000", "#092010", "#174b22"],
+    ["Galaxy", "#e0aaff", "#7b2cbf", "#080016", "#30005c"],
+    ["Electric", "#ffff00", "#ff00a8", "#171000", "#51003b"],
+    ["Arctic", "#caf0f8", "#90e0ef", "#071c30", "#24506a"],
+    ["Peach", "#ffc6a5", "#ff8fab", "#331322", "#77334b"],
+    ["Matrix", "#39ff14", "#008f11", "#001500", "#003a08"],
+    ["Diamond", "#ffffff", "#a5f3fc", "#101a28", "#30475e"],
+    ["Violet Fire", "#f72585", "#7209b7", "#16001e", "#430044"]
+  ];
+
+  const SAFE_LOGGER = Object.freeze({
+    isProd: true,
+    log: () => {},
+    warn: () => {},
+    error: () => {}
+  });
+
+  const $ = (id) => document.getElementById(id);
+
+  let autoTimer = null;
+  let sharedAudioCtx = null;
+  let deferredInstallPrompt = null;
+  let autoFullscreenDismissed = false;
+  let autoFullscreenArmed = false;
+
+  const state = {
+    expression: "",
+    lastValidPreview: "0",
+    lastAnswer: 0,
+    memory: 0,
+    degree: true,
+    precision: "auto",
+    compact: false,
+    soundMode: "click",
+    haptic: true,
+    confetti: true,
+    animation: true,
+    speed: 12,
+    themeIndex: 0,
+    lastOpenedThemeIndex: -1,
+    flowIndex: 0,
+    lastOpenedFlowIndex: -1,
+    customAccent: null,
+    favorites: [],
+    history: [],
+    shieldOn: true,
+    devtoolsWarned: false,
+    stats: { totalCalcs: 0, streak: 1, lastDate: "" }
+  };
+
+  function pickDifferentRandom(length, excludeIndex) {
+    if (length <= 1) return 0;
+    let next = Math.floor(Math.random() * length);
+    if (next === excludeIndex) {
+      next = (next + 1 + Math.floor(Math.random() * (length - 1))) % length;
+    }
+    return next;
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (Number.isInteger(parsed.lastOpenedThemeIndex)) state.lastOpenedThemeIndex = parsed.lastOpenedThemeIndex;
+          else if (Number.isInteger(parsed.themeIndex)) state.lastOpenedThemeIndex = parsed.themeIndex;
+          if (Number.isInteger(parsed.lastOpenedFlowIndex)) state.lastOpenedFlowIndex = parsed.lastOpenedFlowIndex;
+          else if (Number.isInteger(parsed.flowIndex)) state.lastOpenedFlowIndex = parsed.flowIndex;
+          if (Array.isArray(parsed.favorites)) state.favorites = parsed.favorites.filter((x) => Number.isInteger(x) && x >= 0 && x < THEMES.length);
+          if (Array.isArray(parsed.history)) state.history = parsed.history.slice(0, 120);
+          if (typeof parsed.memory === "number" && Number.isFinite(parsed.memory)) state.memory = parsed.memory;
+          if (typeof parsed.degree === "boolean") state.degree = parsed.degree;
+          if (typeof parsed.precision === "string") state.precision = parsed.precision;
+          if (typeof parsed.compact === "boolean") state.compact = parsed.compact;
+          if (SOUND_MODES.includes(parsed.soundMode)) state.soundMode = parsed.soundMode;
+          if (typeof parsed.haptic === "boolean") state.haptic = parsed.haptic;
+          if (typeof parsed.confetti === "boolean") state.confetti = parsed.confetti;
+          if (typeof parsed.animation === "boolean") state.animation = parsed.animation;
+          if (typeof parsed.speed === "number" && parsed.speed >= 2 && parsed.speed <= 30) state.speed = parsed.speed;
+          if (typeof parsed.shieldOn === "boolean") state.shieldOn = parsed.shieldOn;
+          if (parsed.stats && typeof parsed.stats === "object") {
+            state.stats.totalCalcs = Number(parsed.stats.totalCalcs) || 0;
+            state.stats.streak = Number(parsed.stats.streak) || 1;
+            state.stats.lastDate = typeof parsed.stats.lastDate === "string" ? parsed.stats.lastDate : "";
+          }
+        }
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.stats.lastDate !== today) {
+        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        state.stats.streak = state.stats.lastDate === yesterday ? state.stats.streak + 1 : 1;
+        state.stats.lastDate = today;
+      }
+    } catch (err) {
+      SAFE_LOGGER.warn(err);
+    }
+
+    // Rotate to a DIFFERENT random theme & animation flow on every open
+    state.themeIndex = pickDifferentRandom(THEMES.length, state.lastOpenedThemeIndex);
+    state.lastOpenedThemeIndex = state.themeIndex;
+    state.flowIndex = pickDifferentRandom(ANIMATION_FLOWS.length, state.lastOpenedFlowIndex);
+    state.lastOpenedFlowIndex = state.flowIndex;
+    state.customAccent = null;
+  }
+
+  function saveState() {
+    try {
+      const payload = {
+        themeIndex: state.themeIndex,
+        lastOpenedThemeIndex: state.lastOpenedThemeIndex,
+        flowIndex: state.flowIndex,
+        lastOpenedFlowIndex: state.lastOpenedFlowIndex,
+        customAccent: state.customAccent,
+        favorites: state.favorites,
+        history: state.history.slice(0, 120),
+        memory: state.memory,
+        degree: state.degree,
+        precision: state.precision,
+        compact: state.compact,
+        soundMode: state.soundMode,
+        haptic: state.haptic,
+        confetti: state.confetti,
+        animation: state.animation,
+        speed: state.speed,
+        shieldOn: state.shieldOn,
+        stats: state.stats
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (err) {
+      SAFE_LOGGER.warn(err);
+    }
+  }
+
+  function toast(msg) {
+    const container = $("toastContainer");
+    if (!container) return;
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = String(msg);
+    container.appendChild(el);
+    while (container.children.length > 3) {
+      container.firstChild.remove();
+    }
+    const timer = setTimeout(() => {
+      el.remove();
+      clearTimeout(timer);
+    }, 2600);
+  }
+
+  /* =====================================================================
+     PROGRESSIVE WEB APP (INLINE BLOB MANIFEST + SERVICE WORKER + INSTALL)
+     ===================================================================== */
+  function initPWA() {
+    try {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff2e93"/><stop offset="100%" stop-color="#9d4edd"/></linearGradient></defs><rect width="192" height="192" rx="40" fill="#100719"/><rect x="20" y="20" width="152" height="152" rx="28" fill="url(#g)" opacity="0.25"/><text x="96" y="114" text-anchor="middle" font-family="Arial,sans-serif" font-size="68" font-weight="800" fill="#ffffff">±×</text></svg>`;
+      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+
+      const manifest = {
+        name: "Luxury Animated Calculator — Pro Edition",
+        short_name: "LuxCalc Pro",
+        description: "Responsive edge-to-edge scientific calculator with 18 smart tools, 25 themes, and 6 animation flows.",
+        start_url: "./",
+        display: "fullscreen",
+        orientation: "any",
+        background_color: "#100719",
+        theme_color: THEMES[state.themeIndex][1],
+        icons: [
+          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = manifestUrl;
+      document.head.appendChild(link);
+
+      // Register lightweight Blob Service Worker safely (works over HTTPS/localhost; gracefully skips in sandboxed iframes)
+      if ("serviceWorker" in navigator) {
+        const swCode = `
+          const CACHE = "luxcalc-pro-v1";
+          self.addEventListener("install", (e) => { self.skipWaiting(); });
+          self.addEventListener("activate", (e) => { e.waitUntil(self.clients.claim()); });
+          self.addEventListener("fetch", (e) => {
+            if (e.request.method !== "GET") return;
+            e.respondWith(
+              fetch(e.request).catch(() => caches.match(e.request))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).then(() => {
+          $("pwaStatusPill").textContent = "⚡ PWA Installed/Offline Ready";
+        }).catch(() => {
+          $("pwaStatusPill").textContent = "⚡ PWA Ready";
+        });
+      }
+    } catch (_) {
+      SAFE_LOGGER.warn("PWA init skipped");
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      $("installPwaBtn").classList.add("visible");
+      $("pwaStatusPill").textContent = "📲 Install Available";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      $("installPwaBtn").classList.remove("visible");
+      $("pwaStatusPill").textContent = "✅ Installed App";
+      toast("LuxCalc Pro installed successfully!");
+    });
+  }
+
+  /* =====================================================================
+     FULLSCREEN HANDLING (AUTO-ATTEMPT + FIRST-GESTURE + ESC TO NORMAL)
+     ===================================================================== */
+  function updateFullscreenUI() {
+    const isFS = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    $("fsStatusText").textContent = isFS ? "EXIT FULLSCREEN" : "FULLSCREEN";
+    $("fullScreenBtn").textContent = isFS ? "EXIT FULLSCREEN" : "FULLSCREEN";
+    $("screenModePill").textContent = isFS ? "MODE: FULLSCREEN" : "MODE: NORMAL";
+  }
+
+  function enterFullscreen(silent = false) {
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (!req) {
+      if (!silent) toast("Fullscreen unavailable in this browser.");
+      return Promise.resolve(false);
+    }
+    try {
+      const p = req.call(el);
+      if (p && typeof p.then === "function") {
+        return p.then(() => {
+          updateFullscreenUI();
+          return true;
+        }).catch(() => {
+          if (!silent) toast("Tap Fullscreen button to enter fullscreen mode.");
+          return false;
+        });
+      }
+      updateFullscreenUI();
+      return Promise.resolve(true);
+    } catch (_) {
+      return Promise.resolve(false);
+    }
+  }
+
+  function exitFullscreen() {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if (exit && (document.fullscreenElement || document.webkitFullscreenElement)) {
+      try {
+        const p = exit.call(document);
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      } catch (_) {}
+    }
+    autoFullscreenDismissed = true;
+    updateFullscreenUI();
+  }
+
+  function toggleFullscreen() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      exitFullscreen();
+      toast("Returned to Normal Mode");
+    } else {
+      autoFullscreenDismissed = false;
+      enterFullscreen(false);
+    }
+  }
+
+  function armAutoFullscreen() {
+    // Attempt immediately on open
+    enterFullscreen(true);
+
+    // If browser blocked un-gesture-triggered fullscreen, arm one-time first interaction
+    if (autoFullscreenArmed) return;
+    autoFullscreenArmed = true;
+    const onFirstGesture = (e) => {
+      if (autoFullscreenDismissed || document.fullscreenElement) {
+        cleanup();
+        return;
+      }
+      if (e.type === "keydown" && e.key === "Escape") {
+        autoFullscreenDismissed = true;
+        cleanup();
+        return;
+      }
+      enterFullscreen(true).finally(cleanup);
+    };
+    const cleanup = () => {
+      window.removeEventListener("pointerdown", onFirstGesture, true);
+      window.removeEventListener("keydown", onFirstGesture, true);
+    };
+    window.addEventListener("pointerdown", onFirstGesture, true);
+    window.addEventListener("keydown", onFirstGesture, true);
+  }
+
+  /* =====================================================================
+     AUDIO, HAPTICS & CONFETTI
+     ===================================================================== */
+  function getAudioContext() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!sharedAudioCtx) {
+      try { sharedAudioCtx = new AC(); } catch (_) { return null; }
+    }
+    if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume().catch(() => {});
+    return sharedAudioCtx;
+  }
+
+  function playFeedback(kind = "key") {
+    if (state.haptic && typeof navigator.vibrate === "function") {
+      try { navigator.vibrate(kind === "equal" ? 22 : 10); } catch (_) {}
+    }
+    if (state.soundMode === "off") return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      const baseFreq = state.soundMode === "synth" ? (kind === "equal" ? 660 : 440) : state.soundMode === "soft" ? 320 : 520;
+      osc.type = state.soundMode === "synth" ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(baseFreq, ctx.currentTime);
+      gain.gain.setValueAtTime(kind === "equal" ? 0.04 : 0.02, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.07);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.075);
+    } catch (_) {}
+  }
+
+  function burstSparkles() {
+    if (!state.confetti || !state.animation) return;
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight * 0.25;
+    const colors = ["#ff2e93", "#00ffa3", "#ffc857", "#00d9ff", "#c77dff"];
+    for (let i = 0; i < 18; i++) {
+      const dot = document.createElement("span");
+      dot.className = "sparkle";
+      const angle = (Math.PI * 2 * i) / 18;
+      const dist = 50 + Math.random() * 90;
+      dot.style.left = cx + "px";
+      dot.style.top = cy + "px";
+      dot.style.background = colors[i % colors.length];
+      dot.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+      dot.style.setProperty("--dy", Math.sin(angle) * dist + "px");
+      document.body.appendChild(dot);
+      setTimeout(() => dot.remove(), 950);
+    }
+  }
+
+  /* =====================================================================
+     SAFE RECURSIVE-DESCENT MATH ENGINE (ZERO eval / ZERO new Function)
+     ===================================================================== */
+  function formatNumber(n) {
+    if (typeof n !== "number" || !Number.isFinite(n)) return "Error";
+    if (Math.abs(n) < 1e-12) n = 0;
+    if (state.precision === "auto") return String(Number(n.toPrecision(12)));
+    const p = Number(state.precision);
+    return Number(n.toFixed(p)).toString();
+  }
+
+  function normalizeExpression(raw) {
+    let s = String(raw || "")
+      .replace(/×/g, "*")
+      .replace(/÷/g, "/")
+      .replace(/−/g, "-")
+      .replace(/\s+/g, "");
+    s = s.replace(/(\d+(?:\.\d+)?)([+\-])(\d+(?:\.\d+)?)%/g, "($1$2($1*$3/100))");
+    s = s.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
+    s = s.replace(/\*\*/g, "^");
+    return s;
+  }
+
+  function tokenize(expr) {
+    const tokens = [];
+    let i = 0;
+    while (i < expr.length) {
+      const ch = expr[i];
+      if (/[0-9.]/.test(ch)) {
+        let numStr = "";
+        let hasDot = false;
+        while (i < expr.length && (/[0-9]/.test(expr[i]) || (expr[i] === "." && !hasDot))) {
+          if (expr[i] === ".") hasDot = true;
+          numStr += expr[i++];
+        }
+        if (
+          i < expr.length &&
+          (expr[i] === "e" || expr[i] === "E") &&
+          (/[0-9]/.test(expr[i + 1] || "") ||
+            ((expr[i + 1] === "+" || expr[i + 1] === "-") && /[0-9]/.test(expr[i + 2] || "")))
+        ) {
+          numStr += expr[i++];
+          if (expr[i] === "+" || expr[i] === "-") numStr += expr[i++];
+          while (i < expr.length && /[0-9]/.test(expr[i])) numStr += expr[i++];
+        }
+        const value = Number(numStr);
+        if (!Number.isFinite(value)) throw new Error("Invalid number");
+        tokens.push({ type: "NUM", value });
+        continue;
+      }
+      if (ch === "π") { tokens.push({ type: "NUM", value: Math.PI }); i++; continue; }
+      if (ch === "e") { tokens.push({ type: "NUM", value: Math.E }); i++; continue; }
+      if ("+-*/%^()".includes(ch)) {
+        tokens.push({ type: ch === "(" ? "LPAREN" : ch === ")" ? "RPAREN" : "OP", value: ch });
+        i++;
+        continue;
+      }
+      throw new Error("Invalid character: " + ch);
+    }
+
+    const out = [];
+    for (let k = 0; k < tokens.length; k++) {
+      const prev = out[out.length - 1];
+      const cur = tokens[k];
+      if (prev && (prev.type === "NUM" || prev.type === "RPAREN") && (cur.type === "LPAREN" || cur.type === "NUM")) {
+        out.push({ type: "OP", value: "*" });
+      }
+      out.push(cur);
+    }
+    return out;
+  }
+
+  function safeEvaluate(raw) {
+    const expr = normalizeExpression(raw);
+    if (!expr) throw new Error("Empty expression");
+    const tokens = tokenize(expr);
+    let pos = 0;
+    const peek = () => tokens[pos];
+    const consume = () => tokens[pos++];
+
+    function parseExpression() {
+      let left = parseTerm();
+      while (peek() && peek().type === "OP" && (peek().value === "+" || peek().value === "-")) {
+        const op = consume().value;
+        const right = parseTerm();
+        left = op === "+" ? left + right : left - right;
+      }
+      return left;
+    }
+    function parseTerm() {
+      let left = parsePower();
+      while (peek() && peek().type === "OP" && (peek().value === "*" || peek().value === "/" || peek().value === "%")) {
+        const op = consume().value;
+        const right = parsePower();
+        if ((op === "/" || op === "%") && right === 0) throw new Error("Division by zero");
+        left = op === "*" ? left * right : op === "/" ? left / right : left % right;
+      }
+      return left;
+    }
+    function parsePower() {
+      let base = parseUnary();
+      if (peek() && peek().type === "OP" && peek().value === "^") {
+        consume();
+        base = Math.pow(base, parsePower());
+      }
+      return base;
+    }
+    function parseUnary() {
+      if (peek() && peek().type === "OP" && (peek().value === "+" || peek().value === "-")) {
+        const op = consume().value;
+        const val = parseUnary();
+        return op === "-" ? -val : val;
+      }
+      return parsePrimary();
+    }
+    function parsePrimary() {
+      const tok = peek();
+      if (!tok) throw new Error("Unexpected end");
+      if (tok.type === "NUM") { consume(); return tok.value; }
+      if (tok.type === "LPAREN") {
+        consume();
+        const val = parseExpression();
+        if (!peek() || peek().type !== "RPAREN") throw new Error("Mismatched parentheses");
+        consume();
+        return val;
+      }
+      throw new Error("Unexpected token");
+    }
+
+    const result = parseExpression();
+    if (pos < tokens.length) throw new Error("Unexpected trailing input");
+    if (typeof result !== "number" || !Number.isFinite(result)) throw new Error("Math error");
+    return result;
+  }
+
+  /* =====================================================================
+     LIVE REAL-TIME PREVIEW & DISPLAY UPDATE
+     ===================================================================== */
+  function autoCloseParens(expr) {
+    let balance = 0;
+    for (const ch of expr) {
+      if (ch === "(") balance++;
+      else if (ch === ")" && balance > 0) balance--;
+    }
+    return balance > 0 ? expr + ")".repeat(balance) : expr;
+  }
+
+  function updateLivePreview() {
+    const expr = state.expression.trim();
+    const badge = $("liveBadge");
+    const badgeText = $("liveBadgeText");
+    const resEl = $("result");
+    resEl.classList.remove("is-error", "is-preview");
+
+    if (!expr) {
+      resEl.value = "0";
+      state.lastValidPreview = "0";
+      badge.classList.add("idle");
+      badgeText.textContent = "READY";
+      return;
+    }
+
+    try {
+      const formatted = formatNumber(safeEvaluate(autoCloseParens(expr)));
+      resEl.value = formatted;
+      resEl.classList.add("is-preview");
+      state.lastValidPreview = formatted;
+      badge.classList.remove("idle");
+      badgeText.textContent = "LIVE";
+      return;
+    } catch (_) {
+      const trimmed = expr.replace(/[+\-*/^.(]+$/, "");
+      if (trimmed) {
+        try {
+          const formatted = formatNumber(safeEvaluate(autoCloseParens(trimmed)));
+          resEl.value = formatted;
+          resEl.classList.add("is-preview");
+          state.lastValidPreview = formatted;
+          badge.classList.remove("idle");
+          badgeText.textContent = "TYPING…";
+          return;
+        } catch (__) {}
+      }
+      resEl.value = state.lastValidPreview || "0";
+      badge.classList.remove("idle");
+      badgeText.textContent = "TYPING…";
+    }
+  }
+
+  function setExpression(val) {
+    state.expression = val;
+    $("expression").value = val;
+    updateLivePreview();
+  }
+
+  function appendToken(token) {
+    const ops = ["+", "-", "*", "/", "^"];
+    let cur = state.expression;
+    if (token === ".") {
+      const parts = cur.split(/[+\-*/^()]/);
+      const lastNum = parts[parts.length - 1] || "";
+      if (lastNum.includes(".")) return;
+      if (!lastNum) cur += "0";
+    } else if (ops.includes(token)) {
+      if (!cur && token !== "-") return;
+      if (ops.includes(cur.slice(-1))) cur = cur.slice(0, -1);
+    }
+    setExpression(cur + token);
+    playFeedback("key");
+  }
+
+  function clearAll() {
+    setExpression("");
+    $("result").value = "0";
+    state.lastValidPreview = "0";
+    playFeedback("key");
+  }
+
+  function backspace() {
+    setExpression(state.expression.slice(0, -1));
+    playFeedback("key");
+  }
+
+  function calculate() {
+    if (!state.expression.trim()) return;
+    try {
+      const original = state.expression;
+      const num = safeEvaluate(original);
+      const formatted = formatNumber(num);
+      state.lastAnswer = num;
+      state.lastValidPreview = formatted;
+      $("result").classList.remove("is-error", "is-preview");
+      $("result").value = formatted;
+      $("liveBadge").classList.add("idle");
+      $("liveBadgeText").textContent = "SOLVED";
+
+      state.history.unshift({
+        expr: original,
+        result: formatted,
+        ts: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        pinned: false
+      });
+      if (state.history.length > 120) state.history.pop();
+
+      state.stats.totalCalcs += 1;
+      if (state.stats.totalCalcs % 10 === 0) {
+        burstSparkles();
+        toast("🎉 Milestone! " + state.stats.totalCalcs + " calculations!");
+      }
+      state.expression = formatted;
+      $("expression").value = formatted;
+      renderHistory();
+      updateStatsUI();
+      saveState();
+      playFeedback("equal");
+    } catch (_) {
+      $("result").classList.add("is-error");
+      $("result").value = "Invalid Expr";
+      toast("Please check your expression syntax.");
+    }
+  }
+
+  function runScientific(type) {
+    try {
+      const rawInput = state.expression.trim() ? state.expression : $("result").value;
+      const x = safeEvaluate(rawInput);
+      const rad = state.degree ? (x * Math.PI) / 180 : x;
+      let res;
+      switch (type) {
+        case "sin": res = Math.sin(rad); break;
+        case "cos": res = Math.cos(rad); break;
+        case "tan":
+          if (Math.abs(Math.cos(rad)) < 1e-12) throw new Error("Undefined");
+          res = Math.tan(rad); break;
+        case "sqrt": if (x < 0) throw new Error(); res = Math.sqrt(x); break;
+        case "square": res = x * x; break;
+        case "cube": res = x * x * x; break;
+        case "log": if (x <= 0) throw new Error(); res = Math.log10(x); break;
+        case "ln": if (x <= 0) throw new Error(); res = Math.log(x); break;
+        case "inverse": if (x === 0) throw new Error(); res = 1 / x; break;
+        case "abs": res = Math.abs(x); break;
+        case "factorial":
+          if (x < 0 || !Number.isInteger(x) || x > 170) throw new Error();
+          res = 1;
+          for (let i = 2; i <= x; i++) res *= i;
+          break;
+        default: return;
+      }
+      if (!Number.isFinite(res)) throw new Error();
+      if (Math.abs(res) < 1e-12) res = 0;
+      const formatted = formatNumber(res);
+      state.lastAnswer = res;
+      state.lastValidPreview = formatted;
+      state.history.unshift({
+        expr: `${type.toUpperCase()}(${formatNumber(x)})`,
+        result: formatted,
+        ts: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        pinned: false
+      });
+      state.stats.totalCalcs += 1;
+      setExpression(formatted);
+      renderHistory();
+      updateStatsUI();
+      saveState();
+      playFeedback("equal");
+    } catch (_) {
+      toast("Invalid input for " + type.toUpperCase());
+    }
+  }
+
+  function handleMemory(action) {
+    const val = Number($("result").value);
+    const valid = Number.isFinite(val);
+    if (action === "add") {
+      if (!valid) { toast("No valid number for M+"); return; }
+      state.memory += val;
+      toast("Added to memory");
+    } else if (action === "sub") {
+      if (!valid) { toast("No valid number for M-"); return; }
+      state.memory -= val;
+      toast("Subtracted from memory");
+    } else if (action === "clear") {
+      state.memory = 0;
+      toast("Memory cleared");
+    } else if (action === "recall") {
+      setExpression(String(formatNumber(state.memory)));
+    }
+    $("memoryChip").textContent = "MEM: " + formatNumber(state.memory);
+    saveState();
+    playFeedback("key");
+  }
+
+  function toggleSign() {
+    const expr = state.expression.trim();
+    if (!expr) {
+      const val = Number($("result").value);
+      if (Number.isFinite(val) && val !== 0) setExpression(String(formatNumber(-val)));
+      return;
+    }
+    if (/^-\((.+)\)$/.test(expr)) setExpression(expr.slice(2, -1));
+    else if (/^-?\d+(\.\d+)?$/.test(expr)) setExpression(expr.startsWith("-") ? expr.slice(1) : "-" + expr);
+    else setExpression(`-(${expr})`);
+    playFeedback("key");
+  }
+
+  /* =====================================================================
+     CLIPBOARD & SHARE
+     ===================================================================== */
+  function copyText(text, label = "Copied to clipboard!") {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => toast(label)).catch(() => fallbackCopy(text, label));
+    } else {
+      fallbackCopy(text, label);
+    }
+  }
+  function fallbackCopy(text, label) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      toast(label);
+    } catch (_) {
+      toast("Copy unavailable");
+    }
+  }
+
+  /* =====================================================================
+     HISTORY (SEARCH, PIN, EXPORT TXT/CSV/JSON)
+     ===================================================================== */
+  function renderHistory() {
+    const list = $("historyList");
+    const q = $("historySearch").value.trim().toLowerCase();
+    list.innerHTML = "";
+    $("historyCountLabel").textContent = state.history.length + " saved";
+
+    const sorted = state.history
+      .map((item, idx) => ({ item, idx }))
+      .filter(({ item }) => item.expr.toLowerCase().includes(q) || item.result.toLowerCase().includes(q))
+      .sort((a, b) => Number(b.item.pinned) - Number(a.item.pinned));
+
+    if (!sorted.length) {
+      const empty = document.createElement("p");
+      empty.style.cssText = "text-align:center;font-size:12px;color:rgba(255,255,255,0.45);padding:12px 0;";
+      empty.textContent = "No history entries yet.";
+      list.appendChild(empty);
+      return;
+    }
+
+    sorted.forEach(({ item, idx }) => {
+      const row = document.createElement("div");
+      row.className = "history-item";
+      const textWrap = document.createElement("div");
+      textWrap.className = "history-item-text";
+      const main = document.createElement("div");
+      main.textContent = `${item.expr} = ${item.result}`;
+      const ts = document.createElement("span");
+      ts.className = "history-item-time";
+      ts.textContent = item.ts || "";
+      textWrap.appendChild(main);
+      textWrap.appendChild(ts);
+      textWrap.addEventListener("click", () => {
+        setExpression(item.expr);
+        toast("Loaded from history");
+      });
+
+      const pinBtn = document.createElement("button");
+      pinBtn.className = "pin-btn" + (item.pinned ? " pinned" : "");
+      pinBtn.textContent = item.pinned ? "★" : "☆";
+      pinBtn.title = item.pinned ? "Unpin item" : "Pin to top";
+      pinBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.history[idx].pinned = !state.history[idx].pinned;
+        renderHistory();
+        saveState();
+      });
+
+      row.appendChild(textWrap);
+      row.appendChild(pinBtn);
+      list.appendChild(row);
+    });
+  }
+
+  function exportHistory(format) {
+    if (!state.history.length) { toast("History is empty — nothing to export."); return; }
+    let content = "", mime = "text/plain", ext = "txt";
+    if (format === "txt") {
+      content = state.history.map((h) => `[${h.ts}] ${h.expr} = ${h.result}`).join("\n");
+    } else if (format === "csv") {
+      const esc = (s) => `"${String(s).replace(/"/g, '""')}"`;
+      content = "Timestamp,Expression,Result,Pinned\n" +
+        state.history.map((h) => [esc(h.ts), esc(h.expr), esc(h.result), h.pinned].join(",")).join("\n");
+      mime = "text/csv";
+      ext = "csv";
+    } else {
+      content = JSON.stringify(state.history, null, 2);
+      mime = "application/json";
+      ext = "json";
+    }
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `luxury-calc-history.${ext}`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(`Exported as ${ext.toUpperCase()}`);
+  }
+
+  /* =====================================================================
+     18 EXTRA TOOLS & CONVERTERS
+     ===================================================================== */
+  function gcd(a, b) {
+    a = Math.abs(Math.round(a));
+    b = Math.abs(Math.round(b));
+    while (b) [a, b] = [b, a % b];
+    return a;
+  }
+
+  function buildToolUI() {
+    const type = $("toolSelect").value;
+    const area = $("toolArea");
+    area.innerHTML = "";
+    if (!type) return;
+
+    const addInput = (id, placeholder, inputType = "number") => {
+      const inp = document.createElement("input");
+      inp.id = id;
+      inp.placeholder = placeholder;
+      inp.type = inputType;
+      area.appendChild(inp);
+      return inp;
+    };
+
+    const addUnitRow = (units) => {
+      const row = document.createElement("div");
+      row.className = "tool-row";
+      const fromSel = document.createElement("select"); fromSel.id = "toolFrom";
+      const toSel = document.createElement("select"); toSel.id = "toolTo";
+      units.forEach(([val, label]) => {
+        const o1 = document.createElement("option"); o1.value = val; o1.textContent = label;
+        const o2 = document.createElement("option"); o2.value = val; o2.textContent = label;
+        fromSel.appendChild(o1); toSel.appendChild(o2);
+      });
+      toSel.selectedIndex = 1;
+      const swapBtn = document.createElement("button");
+      swapBtn.className = "swap-btn"; swapBtn.textContent = "⇄"; swapBtn.title = "Swap units";
+      swapBtn.addEventListener("click", () => {
+        const tmp = fromSel.value; fromSel.value = toSel.value; toSel.value = tmp; runTool();
+      });
+      row.appendChild(fromSel); row.appendChild(swapBtn); row.appendChild(toSel);
+      area.appendChild(row);
+    };
+
+    switch (type) {
+      case "percentage": addInput("t0", "Value"); addInput("t1", "Percentage (%)"); break;
+      case "gst": addInput("t0", "Base Amount"); addInput("t1", "GST Rate (%)"); break;
+      case "discount": addInput("t0", "Original Price"); addInput("t1", "Discount (%)"); break;
+      case "tip": addInput("t0", "Bill Amount"); addInput("t1", "Tip (%)"); break;
+      case "emi": addInput("t0", "Loan Amount"); addInput("t1", "Annual Interest (%)"); addInput("t2", "Tenure (Months)"); break;
+      case "average": addInput("t0", "Numbers separated by comma", "text"); break;
+      case "gcd":
+      case "lcm": addInput("t0", "First Integer"); addInput("t1", "Second Integer"); break;
+      case "prime":
+      case "evenodd":
+      case "binary":
+      case "hex": addInput("t0", "Enter Integer"); break;
+      case "temperature":
+        addInput("t0", "Temperature value");
+        addUnitRow([["C", "Celsius (°C)"], ["F", "Fahrenheit (°F)"], ["K", "Kelvin (K)"]]);
+        break;
+      case "length":
+        addInput("t0", "Length value");
+        addUnitRow([["m", "Meters (m)"], ["km", "Kilometers (km)"], ["cm", "Centimeters (cm)"], ["mm", "Millimeters (mm)"], ["mi", "Miles (mi)"], ["ft", "Feet (ft)"]]);
+        break;
+      case "weight":
+        addInput("t0", "Weight value");
+        addUnitRow([["kg", "Kilograms (kg)"], ["g", "Grams (g)"], ["mg", "Milligrams (mg)"], ["ton", "Metric Tons"], ["lb", "Pounds (lb)"]]);
+        break;
+      case "age": addInput("t0", "Birth Date", "date"); break;
+      case "round": addInput("t0", "Number"); addInput("t1", "Decimal Places"); break;
+      case "scientific": addInput("t0", "Number"); break;
+    }
+
+    const btn = document.createElement("button");
+    btn.textContent = "CALCULATE TOOL";
+    btn.style.width = "100%"; btn.style.marginTop = "4px";
+    btn.addEventListener("click", runTool);
+    area.appendChild(btn);
+
+    const out = document.createElement("div");
+    out.id = "toolOutput"; out.className = "tool-output";
+    out.textContent = "Enter values and click Calculate.";
+    area.appendChild(out);
+  }
+
+  function runTool() {
+    const type = $("toolSelect").value;
+    const out = $("toolOutput");
+    if (!out) return;
+    const rawStr = (id) => ($(id)?.value ?? "").trim();
+    const num = (id) => { const s = rawStr(id); return s ? Number(s) : NaN; };
+    try {
+      let res = "";
+      const a = num("t0"), b = num("t1"), c = num("t2");
+      switch (type) {
+        case "percentage": if (!Number.isFinite(a) || !Number.isFinite(b)) throw new Error(); res = `${b}% of ${a} = ${formatNumber((a * b) / 100)}`; break;
+        case "gst": { if (!Number.isFinite(a) || !Number.isFinite(b)) throw new Error(); const gst = (a * b) / 100; res = `GST: ${gst.toFixed(2)} | Total: ${(a + gst).toFixed(2)}`; break; }
+        case "discount": { if (!Number.isFinite(a) || !Number.isFinite(b)) throw new Error(); const d = (a * b) / 100; res = `Discount: ${d.toFixed(2)} | Final: ${(a - d).toFixed(2)}`; break; }
+        case "tip": { if (!Number.isFinite(a) || !Number.isFinite(b)) throw new Error(); const tip = (a * b) / 100; res = `Tip: ${tip.toFixed(2)} | Total: ${(a + tip).toFixed(2)}`; break; }
+        case "emi": {
+          if (!Number.isFinite(a) || !Number.isFinite(b) || !Number.isFinite(c) || a <= 0 || b < 0 || c <= 0) throw new Error();
+          const r = b / 1200;
+          const emi = r === 0 ? a / c : (a * r * Math.pow(1 + r, c)) / (Math.pow(1 + r, c) - 1);
+          res = `Monthly EMI: ${emi.toFixed(2)} | Total: ${(emi * c).toFixed(2)}`; break;
+        }
+        case "average": {
+          const arr = rawStr("t0").split(",").map((s) => s.trim()).filter((s) => s !== "").map(Number);
+          if (!arr.length || arr.some((x) => !Number.isFinite(x))) throw new Error();
+          res = `Average: ${formatNumber(arr.reduce((x, y) => x + y, 0) / arr.length)} (${arr.length} values)`; break;
+        }
+        case "gcd": if (!Number.isInteger(a) || !Number.isInteger(b)) throw new Error(); res = `GCD: ${gcd(a, b)}`; break;
+        case "lcm": if (!Number.isInteger(a) || !Number.isInteger(b)) throw new Error(); res = `LCM: ${a === 0 || b === 0 ? 0 : Math.abs(a * b) / gcd(a, b)}`; break;
+        case "prime": {
+          if (!Number.isInteger(a) || a < 2) res = "Not a Prime Number";
+          else { let p = true; for (let i = 2; i <= Math.sqrt(a); i++) if (a % i === 0) { p = false; break; } res = p ? `${a} is Prime ✅` : `${a} is Not Prime`; }
+          break;
+        }
+        case "evenodd": res = Number.isInteger(a) ? `${a} is ${a % 2 === 0 ? "Even" : "Odd"}` : "Enter an integer"; break;
+        case "binary": res = Number.isInteger(a) ? `Binary: ${a.toString(2)}` : "Enter an integer"; break;
+        case "hex": res = Number.isInteger(a) ? `Hex: ${a.toString(16).toUpperCase()}` : "Enter an integer"; break;
+        case "temperature": {
+          if (!Number.isFinite(a)) throw new Error();
+          const f = $("toolFrom").value, t = $("toolTo").value;
+          const k = f === "C" ? a + 273.15 : f === "F" ? ((a - 32) * 5) / 9 + 273.15 : a;
+          const v = t === "C" ? k - 273.15 : t === "F" ? ((k - 273.15) * 9) / 5 + 32 : k;
+          res = `${a}°${f} = ${v.toFixed(2)}°${t}`; break;
+        }
+        case "length": {
+          if (!Number.isFinite(a)) throw new Error();
+          const m = { m: 1, km: 1000, cm: 0.01, mm: 0.001, mi: 1609.344, ft: 0.3048 };
+          const f = $("toolFrom").value, t = $("toolTo").value;
+          res = `${a} ${f} = ${formatNumber((a * m[f]) / m[t])} ${t}`; break;
+        }
+        case "weight": {
+          if (!Number.isFinite(a)) throw new Error();
+          const w = { kg: 1, g: 0.001, mg: 0.000001, ton: 1000, lb: 0.45359237 };
+          const f = $("toolFrom").value, t = $("toolTo").value;
+          res = `${a} ${f} = ${formatNumber((a * w[f]) / w[t])} ${t}`; break;
+        }
+        case "age": {
+          const dateVal = rawStr("t0"); if (!dateVal) throw new Error();
+          const birth = new Date(dateVal + "T00:00:00"), now = new Date();
+          if (isNaN(birth) || birth > now) throw new Error();
+          let yrs = now.getFullYear() - birth.getFullYear(), mos = now.getMonth() - birth.getMonth(), days = now.getDate() - birth.getDate();
+          if (days < 0) { mos--; days += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+          if (mos < 0) { yrs--; mos += 12; }
+          res = `Age: ${yrs} yrs, ${mos} mos, ${days} days`; break;
+        }
+        case "round": if (!Number.isFinite(a) || !Number.isFinite(b)) throw new Error(); res = `Rounded: ${a.toFixed(Math.max(0, Math.min(12, Math.round(b))))}`; break;
+        case "scientific": if (!Number.isFinite(a)) throw new Error(); res = `Scientific: ${a.toExponential(6)}`; break;
+      }
+      out.textContent = res;
+      playFeedback("equal");
+    } catch (_) {
+      out.textContent = "Please enter valid values.";
+    }
+  }
+
+  /* =====================================================================
+     ANIMATION FLOW ENGINE (6 DISTINCT MODES) & 25 THEMES ENGINE
+     ===================================================================== */
+  function applyAnimationFlow(index, notifyUser = false) {
+    state.flowIndex = (index + ANIMATION_FLOWS.length) % ANIMATION_FLOWS.length;
+    ANIMATION_FLOWS.forEach((f) => document.body.classList.remove(f.id));
+    const flow = ANIMATION_FLOWS[state.flowIndex];
+    document.body.classList.add(flow.id);
+    $("flowBadgeText").textContent = flow.label;
+    saveState();
+    if (notifyUser) toast(`Animation Flow: ${flow.label}`);
+  }
+
+  function renderThemes() {
+    const grid = $("themesGrid");
+    const q = $("themeSearch").value.trim().toLowerCase();
+    grid.innerHTML = "";
+    THEMES.forEach((t, i) => {
+      if (!t[0].toLowerCase().includes(q)) return;
+      const b = document.createElement("button");
+      b.className = "theme" + (i === state.themeIndex ? " active" : "");
+      const sw = document.createElement("span");
+      sw.className = "theme-swatch";
+      sw.style.background = `linear-gradient(90deg, ${t[1]}, ${t[2]})`;
+      const lbl = document.createElement("span");
+      lbl.textContent = `${i + 1}. ${t[0]}`;
+      b.appendChild(sw); b.appendChild(lbl);
+      b.addEventListener("click", () => applyTheme(i, true));
+      grid.appendChild(b);
+    });
+  }
+
+  function applyTheme(index, notifyUser = false) {
+    state.themeIndex = (index + THEMES.length) % THEMES.length;
+    const t = THEMES[state.themeIndex];
+    const accent = state.customAccent || t[1];
+    const root = document.documentElement;
+    root.style.setProperty("--a", accent);
+    root.style.setProperty("--b", t[2]);
+    root.style.setProperty("--bg1", t[3]);
+    root.style.setProperty("--bg2", t[4]);
+    root.style.setProperty("--glow", accent + "77");
+    $("accentPicker").value = accent;
+    $("metaThemeColor")?.setAttribute("content", accent);
+    $("activeThemeLabel").textContent = t[0] + (state.favorites.includes(state.themeIndex) ? " ♥" : "");
+    renderThemes();
+    saveState();
+    if (notifyUser) toast(`${t[0]} theme activated`);
+  }
+
+  function renderFavoritesModal() {
+    const box = $("favsList");
+    box.innerHTML = "";
+    if (!state.favorites.length) {
+      const p = document.createElement("p");
+      p.style.cssText = "grid-column:span 2;text-align:center;font-size:12px;color:#ccc;padding:12px 0;";
+      p.textContent = "No favorite themes saved yet. Tap ♥ FAVORITE to add one.";
+      box.appendChild(p);
+      return;
+    }
+    state.favorites.forEach((idx) => {
+      const t = THEMES[idx]; if (!t) return;
+      const b = document.createElement("button");
+      b.textContent = `♥ ${t[0]}`; b.style.borderColor = t[1];
+      b.addEventListener("click", () => { applyTheme(idx, true); $("favsModal").classList.remove("open"); });
+      box.appendChild(b);
+    });
+  }
+
+  /* =====================================================================
+     SECURITY SHIELD
+     ===================================================================== */
+  function updateShieldUI() {
+    const on = state.shieldOn;
+    $("shieldToggleBtn").textContent = on ? "SHIELD: ON" : "SHIELD: OFF";
+    $("shRightClick").textContent = on ? "ON" : "OFF";
+    $("shShortcut").textContent = on ? "ON" : "OFF";
+    $("shRightClick").className = on ? "badge-on" : "badge-warn";
+    $("shShortcut").className = on ? "badge-on" : "badge-warn";
+    $("shieldDot").className = state.devtoolsWarned ? "dot warn" : "dot";
+    $("shieldHeaderPill").lastChild.textContent = state.devtoolsWarned ? " DevTools Open" : (on ? " Shield Active" : " Shield Paused");
+  }
+
+  function isEditableTarget(el) {
+    if (!el) return false;
+    return el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable;
+  }
+
+  document.addEventListener("contextmenu", (e) => {
+    if (!state.shieldOn || isEditableTarget(e.target)) return;
+    e.preventDefault();
+    toast("🛡️ Right-click menu protected by Security Shield");
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const editing = isEditableTarget(e.target);
+
+    if (state.shieldOn && !editing) {
+      const k = e.key.toUpperCase();
+      const ctrlOrMeta = e.ctrlKey || e.metaKey;
+      if (k === "F12" || (ctrlOrMeta && e.shiftKey && ["I", "J", "C"].includes(k)) || (ctrlOrMeta && ["U", "S"].includes(k))) {
+        e.preventDefault();
+        toast("🛡️ Restricted shortcut blocked (client-side deterrence)");
+        return;
+      }
+    }
+
+    if (e.key === "Escape") {
+      if ($("favsModal").classList.contains("open") || $("shortcutModal").classList.contains("open")) {
+        e.preventDefault();
+        $("favsModal").classList.remove("open");
+        $("shortcutModal").classList.remove("open");
+        return;
+      }
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        e.preventDefault();
+        exitFullscreen();
+        toast("Exited Fullscreen — Normal Mode");
+        return;
+      }
+      autoFullscreenDismissed = true;
+      if (!editing || e.target === $("expression")) {
+        e.preventDefault();
+        clearAll();
+      }
+      return;
+    }
+
+    if (editing && e.target !== $("expression")) return;
+
+    if (e.key === "Enter") { e.preventDefault(); calculate(); }
+    else if (e.key === "?") { e.preventDefault(); $("shortcutModal").classList.add("open"); }
+    else if (e.target !== $("expression")) {
+      if (/^[0-9.]$/.test(e.key)) appendToken(e.key);
+      else if (["+", "-", "*", "/", "(", ")", "%", "^"].includes(e.key)) appendToken(e.key);
+      else if (e.key === "Backspace") { e.preventDefault(); backspace(); }
+    }
+  });
+
+  setInterval(() => {
+    const threshold = 170;
+    const likelyOpen = (window.outerWidth - window.innerWidth) > threshold || (window.outerHeight - window.innerHeight) > threshold;
+    if (likelyOpen !== state.devtoolsWarned) {
+      state.devtoolsWarned = likelyOpen;
+      $("shDevtools").textContent = likelyOpen ? "DETECTED" : "CLEAR";
+      $("shDevtools").className = likelyOpen ? "badge-warn" : "badge-on";
+      updateShieldUI();
+      if (likelyOpen && state.shieldOn) toast("⚠️ Developer Tools activity detected");
+    }
+  }, 2000);
+
+  /* =====================================================================
+     VOICE INPUT & TEXT-TO-SPEECH
+     ===================================================================== */
+  function startVoiceInput() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast("Voice input is not supported in this browser."); return; }
+    try {
+      const rec = new SR();
+      rec.lang = "en-US"; rec.interimResults = false;
+      toast("🎙️ Listening… speak a math expression");
+      rec.onresult = (event) => {
+        let spoken = event.results[0][0].transcript.toLowerCase()
+          .replace(/plus/g, "+").replace(/minus/g, "-")
+          .replace(/times|multiply by|multiplied by/g, "*")
+          .replace(/divide by|divided by/g, "/")
+          .replace(/percent/g, "%")
+          .replace(/[^0-9+\-*/().%\s]/g, "");
+        if (spoken.trim()) { setExpression(spoken.replace(/\s+/g, "")); toast("Heard: " + spoken.trim()); }
+      };
+      rec.onerror = () => toast("Voice input cancelled or unavailable.");
+      rec.start();
+    } catch (_) { toast("Could not start microphone."); }
+  }
+
+  function speakResult() {
+    if (!("speechSynthesis" in window)) { toast("Text-to-speech not supported."); return; }
+    const utter = new SpeechSynthesisUtterance("Result is " + $("result").value);
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utter);
+  }
+
+  /* =====================================================================
+     STATS, GREETING & CLOCK
+     ===================================================================== */
+  function updateStatsUI() {
+    $("streakPill").textContent = `🔥 ${state.stats.totalCalcs} calcs • Day ${state.stats.streak}`;
+    $("memoryChip").textContent = "MEM: " + formatNumber(state.memory);
+    $("modeChip").textContent = state.degree ? "DEG MODE" : "RAD MODE";
+    $("precisionSelect").value = state.precision;
+    $("compactToggleBtn").textContent = state.compact ? "SCIENTIFIC: OFF" : "SCIENTIFIC: ON";
+    $("keypad").classList.toggle("compact-mode", state.compact);
+    $("soundModeBtn").textContent = "SFX: " + state.soundMode.toUpperCase();
+    $("hapticBtn").textContent = state.haptic ? "HAPTIC: ON" : "HAPTIC: OFF";
+    $("confettiBtn").textContent = state.confetti ? "FX: ON" : "FX: OFF";
+    $("animToggleBtn").textContent = state.animation ? "ANIM ON" : "ANIM OFF";
+    document.body.classList.toggle("no-animation", !state.animation);
+    document.documentElement.style.setProperty("--anim-speed", state.speed + "s");
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const hr = now.getHours();
+    $("greetingPill").textContent = hr < 12 ? "☀️ Good Morning" : hr < 18 ? "🌤️ Good Afternoon" : "🌙 Good Evening";
+    $("clockChip").textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+
+  /* =====================================================================
+     EVENT BINDING & BOOT
+     ===================================================================== */
+  function bindEvents() {
+    $("expression").addEventListener("input", (e) => { state.expression = e.target.value; updateLivePreview(); });
+    $("resultWrap").addEventListener("click", () => { copyText($("result").value, "✓ Result copied!"); playFeedback("key"); });
+
+    $("keypad").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      if (btn.dataset.append !== undefined) appendToken(btn.dataset.append);
+      else if (btn.dataset.sci) runScientific(btn.dataset.sci);
+      else if (btn.dataset.mem) handleMemory(btn.dataset.mem);
+      else if (btn.dataset.action === "clear") clearAll();
+      else if (btn.dataset.action === "backspace") backspace();
+      else if (btn.dataset.action === "calculate") calculate();
+      else if (btn.dataset.action === "sign") toggleSign();
+      else if (btn.dataset.action === "copy") copyText($("result").value, "✓ Result copied!");
+      else if (btn.dataset.action === "ans") { setExpression(state.expression + formatNumber(state.lastAnswer)); playFeedback("key"); }
+      else if (btn.dataset.action === "rand") { setExpression(state.expression + Math.random().toFixed(4)); playFeedback("key"); }
+    });
+
+    $("modeChip").addEventListener("click", () => { state.degree = !state.degree; updateStatsUI(); saveState(); toast(state.degree ? "Degrees mode enabled" : "Radians mode enabled"); });
+    $("precisionSelect").addEventListener("change", (e) => { state.precision = e.target.value; updateLivePreview(); saveState(); });
+    $("compactToggleBtn").addEventListener("click", () => { state.compact = !state.compact; updateStatsUI(); saveState(); });
+    $("soundModeBtn").addEventListener("click", () => { state.soundMode = SOUND_MODES[(SOUND_MODES.indexOf(state.soundMode) + 1) % SOUND_MODES.length]; updateStatsUI(); saveState(); playFeedback("key"); });
+    $("hapticBtn").addEventListener("click", () => { state.haptic = !state.haptic; updateStatsUI(); saveState(); });
+    $("confettiBtn").addEventListener("click", () => { state.confetti = !state.confetti; updateStatsUI(); saveState(); });
+
+    $("voiceInBtn").addEventListener("click", startVoiceInput);
+    $("voiceOutBtn").addEventListener("click", speakResult);
+    $("shortcutBtn").addEventListener("click", () => $("shortcutModal").classList.add("open"));
+    $("closeShortcutBtn").addEventListener("click", () => $("shortcutModal").classList.remove("open"));
+    $("shortcutModal").addEventListener("click", (e) => { if (e.target === $("shortcutModal")) $("shortcutModal").classList.remove("open"); });
+
+    $("toolSelect").addEventListener("change", buildToolUI);
+
+    $("toggleHistoryBtn").addEventListener("click", () => {
+      const open = $("historyBox").classList.toggle("open");
+      $("toggleHistoryBtn").textContent = open ? "HIDE HISTORY" : "SHOW HISTORY";
+    });
+    $("historySearch").addEventListener("input", renderHistory);
+    $("clearHistoryBtn").addEventListener("click", () => { state.history = []; renderHistory(); saveState(); toast("History cleared"); });
+    $("exportTxtBtn").addEventListener("click", () => exportHistory("txt"));
+    $("exportCsvBtn").addEventListener("click", () => exportHistory("csv"));
+    $("exportJsonBtn").addEventListener("click", () => exportHistory("json"));
+    $("shareBtn").addEventListener("click", () => {
+      const text = "Luxury Calculator Pro result: " + $("result").value;
+      if (navigator.share) navigator.share({ title: "Calculator Result", text }).catch(() => {});
+      else copyText(text, "Result copied for sharing!");
+    });
+
+    $("shieldToggleBtn").addEventListener("click", () => { state.shieldOn = !state.shieldOn; updateShieldUI(); saveState(); toast(state.shieldOn ? "Security Shield enabled" : "Security Shield paused"); });
+
+    // Themes & Animation Flow Controls
+    $("themeSearch").addEventListener("input", renderThemes);
+    $("accentPicker").addEventListener("input", (e) => { state.customAccent = e.target.value; applyTheme(state.themeIndex, false); });
+    $("resetAccentBtn").addEventListener("click", () => { state.customAccent = null; applyTheme(state.themeIndex, true); });
+    $("randomThemeBtn").addEventListener("click", () => applyTheme(pickDifferentRandom(THEMES.length, state.themeIndex), true));
+    $("flowHeaderBtn").addEventListener("click", () => applyAnimationFlow(state.flowIndex + 1, true));
+    $("cycleFlowBtn").addEventListener("click", () => applyAnimationFlow(state.flowIndex + 1, true));
+    $("autoThemeBtn").addEventListener("click", () => {
+      if (autoTimer) {
+        clearInterval(autoTimer); autoTimer = null;
+        $("autoThemeBtn").textContent = "AUTO OFF";
+        toast("Auto-cycle stopped");
+      } else {
+        autoTimer = setInterval(() => {
+          applyTheme(state.themeIndex + 1, false);
+          applyAnimationFlow(state.flowIndex + 1, false);
+        }, 5000);
+        $("autoThemeBtn").textContent = "AUTO ON";
+        toast("Auto-cycling themes & flows every 5s");
+      }
+    });
+    $("animToggleBtn").addEventListener("click", () => { state.animation = !state.animation; updateStatsUI(); saveState(); });
+    $("speedPlusBtn").addEventListener("click", () => { state.speed = Math.max(2, state.speed - 2); updateStatsUI(); saveState(); toast(`Animation speed: ${state.speed}s`); });
+    $("speedMinusBtn").addEventListener("click", () => { state.speed = Math.min(30, state.speed + 2); updateStatsUI(); saveState(); toast(`Animation speed: ${state.speed}s`); });
+    $("favToggleBtn").addEventListener("click", () => {
+      const idx = state.themeIndex;
+      if (state.favorites.includes(idx)) { state.favorites = state.favorites.filter((x) => x !== idx); toast("Removed from favorite themes"); }
+      else { state.favorites.push(idx); toast("Added to favorite themes ♥"); }
+      applyTheme(idx, false);
+    });
+    $("openFavsBtn").addEventListener("click", () => { renderFavoritesModal(); $("favsModal").classList.add("open"); });
+    $("closeFavsBtn").addEventListener("click", () => $("favsModal").classList.remove("open"));
+    $("favsModal").addEventListener("click", (e) => { if (e.target === $("favsModal")) $("favsModal").classList.remove("open"); });
+
+    // Fullscreen & PWA Install Controls
+    $("headerFullscreenBtn").addEventListener("click", toggleFullscreen);
+    $("fullScreenBtn").addEventListener("click", toggleFullscreen);
+    document.addEventListener("fullscreenchange", updateFullscreenUI);
+    document.addEventListener("webkitfullscreenchange", updateFullscreenUI);
+
+    $("installPwaBtn").addEventListener("click", async () => {
+      if (!deferredInstallPrompt) { toast("Use browser menu → Add to Home Screen / Install App."); return; }
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      $("installPwaBtn").classList.remove("visible");
+    });
+  }
+
+  // Boot sequence
+  loadState();
+  initPWA();
+  bindEvents();
+  updateStatsUI();
+  updateShieldUI();
+  updateClock();
+  setInterval(updateClock, 30000);
+  applyTheme(state.themeIndex, false);
+  applyAnimationFlow(state.flowIndex, false);
+  renderHistory();
+  updateLivePreview();
+  updateFullscreenUI();
+  armAutoFullscreen();
+})();
+</script>
+</body>
+</html>
